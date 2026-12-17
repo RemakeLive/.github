@@ -1,69 +1,27 @@
 # RemakeLive
 
-**Automation tools for streamers and content creators.**
+**Local-first tools for livestreamers and creators.**
 
-RemakeLive builds fast, local-first desktop software that helps creators run
-their live streams with less manual work: capture live events, reward viewers,
-automate repeat actions, and show polished overlays in OBS.
+Our flagship, [TikTools](https://github.com/RemakeLive/TikTools-app), brings live chat, engagement events, viewer points, automations, and OBS overlays to Windows and Linux. The app runs locally, and the native CLI supports headless workflows, including Termux on Android.
 
-## Flagship: TikTools
+[Download TikTools](https://github.com/RemakeLive/TikTools-app/releases) · [Try the demo](https://remakelive.github.io/TikTools-app/demo/) · [Read the docs](https://remakelive.github.io/TikTools-app/en/user/) · [Documentación en español](https://remakelive.github.io/TikTools-app/es/user/)
 
-TikTools connects a Windows or Linux desktop to a TikTok LIVE. It shows chat
-and engagement events, keeps viewer points, and runs automation rules locally
-on your computer. Released binaries need no Rust, Cargo, or Bun to install.
+[![TikTools live feed, automations, viewer points, and OBS overlays](https://raw.githubusercontent.com/RemakeLive/TikTools-app/remake/assets/intro.webp)](https://remakelive.github.io/TikTools-app/demo/)
 
-[![TikTools: connect to a LIVE, watch events, automate reactions, preview OBS overlays and reward viewers](https://raw.githubusercontent.com/RemakeLive/TikTools-app/remake/assets/intro.webp)](https://remakelive.github.io/TikTools-app/demo/)
+## Platforms
 
-- **Live feed** — chat and engagement events with filters and a viewer
-  inspector, so nothing important scrolls away unseen.
-- **Points** — viewer point rules, rankings, and statistics that reward the
-  people who keep showing up.
-- **Automations** — events, actions, variables, and templates that turn repeat
-  stream tasks into rules that run themselves.
-- **Overlays** — widgets and Browser Sources for OBS, from predictions and
-  goals to alerts viewers actually read.
-- **Plugins** — optional integrations that extend TikTools without bloating
-  the core app.
-- **Headless CLI** — the same workflow from a native CLI, including Termux on
-  Android.
+TikTok LIVE is the supported starting point. We're building out Twitch and Kick through standalone providers, with room for more platforms over time.
 
-Start here:
-[Download a release](https://github.com/RemakeLive/TikTools-app/releases) ·
-[Try the interactive demo](https://remakelive.github.io/TikTools-app/demo/) ·
-[Read the documentation](https://remakelive.github.io/TikTools-app/en/user/) ·
-[Documentación en español](https://remakelive.github.io/TikTools-app/es/user/)
+| Platform | Status |
+| --- | --- |
+| [TikTok LIVE](https://github.com/RemakeLive/tiktools-provider-tiktok) | Supported in TikTools today. |
+| [Twitch](https://github.com/RemakeLive/tiktools-provider-twitch) | Experimental standalone provider for read-only chat. |
+| [Kick](https://github.com/RemakeLive/tiktools-provider-kick) | Experimental read-only chat provider; [live pilot and rollout](https://github.com/RemakeLive/TikTools-app/issues/307) are still pending. |
 
-## Built for a streamer's workflow
+## Build with us
 
-1. **Go live.** Connect the creator who is streaming and start watching events
-   arrive in real time.
-2. **See everything.** The live feed keeps chat and engagement events
-   inspectable instead of lost in the scroll.
-3. **Reward viewers.** Points, rankings, and statistics turn attendance and
-   participation into recognition.
-4. **Automate the repeats.** Rules react to events with actions, variables,
-   and templates while you focus on the stream.
-5. **Show it on OBS.** Overlays and widgets bring the same events to your
-   audience.
+- **LIVE providers:** [Provider SDK](https://github.com/RemakeLive/tiktools-provider-sdk) for connecting new platforms through a shared event protocol.
+- **Plugins:** [Plugin SDK](https://github.com/RemakeLive/tiktools-plugin-sdk), [example plugins](https://github.com/RemakeLive/plugins-example-tiktools), and the [toolchain](https://github.com/RemakeLive/tiktools-toolchain) for building and packaging plugins.
+- **Web tooling:** [VizePress](https://github.com/RemakeLive/vizepress) for Markdown and Vue documentation sites, [WindRust](https://github.com/RemakeLive/windrust) for utility CSS, and [Tour Engine](https://github.com/RemakeLive/tour-engine) for interactive guides.
 
-## More from RemakeLive
-
-- [tiktools-plugin-sdk](https://github.com/RemakeLive/tiktools-plugin-sdk) —
-  Rust SDK and versioned contracts for building TikTools plugins.
-- [tour-engine](https://github.com/RemakeLive/tour-engine) —
-  framework-independent DOM engine for interactive guided tours.
-
-## Principles
-
-- **Local first.** The LIVE connection, points, and automations run on the
-  creator's own machine. Cloud features are optional backups and a shared
-  library, reviewed before restore.
-- **Start without a toolchain.** Released binaries install and run directly;
-  developers get one documented setup path.
-- **Built in the open.** Issues and pull requests are welcome in each
-  repository. Problems found in upstream projects are reported upstream
-  instead of being worked around in silence.
-
-[TikTools repository](https://github.com/RemakeLive/TikTools-app) ·
-[Latest release](https://github.com/RemakeLive/TikTools-app/releases/latest) ·
-[Documentation](https://remakelive.github.io/TikTools-app/en/user/)
+Bug reports and contributions are welcome in the repository that owns the feature.
