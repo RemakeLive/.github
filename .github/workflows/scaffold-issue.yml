@@ -29,7 +29,7 @@ jobs:
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
           repository: RemakeLive/.github
-          ref: 908b5904091dfdac713f014789be74f080841e8d
+          ref: 27dd94a617f2559481d810eeb8e6c7b93788440f
           path: .remake-scaffold
           persist-credentials: false
           sparse-checkout: scripts/scaffold-issue.sh
