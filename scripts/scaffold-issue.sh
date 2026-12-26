@@ -5,13 +5,12 @@ set -euo pipefail
 git check-ref-format "refs/heads/${BASE_BRANCH}"
 BRANCH="issue-${ISSUE_NUMBER}"
 # Check existing PRs before ever touching a branch, including closed PRs.
-prs="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state all --limit 1 --json number --jq 'length')"
+prs="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state all --limit 100 --json number,headRepositoryOwner,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)] | length')"
 if [[ "$prs" != 0 ]]; then echo "A PR already exists for $BRANCH; skipping."; exit 0; fi
 # ls-remote code 2 is an absent ref. Do not treat authentication/network failures as absence.
 if git ls-remote --exit-code --heads origin "refs/heads/$BRANCH" >/dev/null; then
   git fetch origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
-  git checkout -B "$BRANCH" "origin/$BRANCH"
-  if [[ "$(git rev-list --count "origin/$BASE_BRANCH..HEAD")" == 0 ]]; then
+  if [[ "$(git rev-list --count "origin/$BASE_BRANCH..origin/$BRANCH")" == 0 ]]; then
     echo "Existing branch has no new commits; leaving it untouched."
     exit 0
   fi
@@ -30,7 +29,7 @@ if result="$(gh pr create --repo "$GITHUB_REPOSITORY" --draft --base "$BASE_BRAN
   exit 0
 fi
 printf '%s\n' "$result" >&2
-prs="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state all --limit 1 --json number --jq 'length')"
+prs="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state all --limit 100 --json number,headRepositoryOwner,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)] | length')"
 if [[ "$prs" != 0 ]]; then echo "A PR already exists; skipping."; exit 0; fi
 if [[ "$result" == *"GitHub Actions is not permitted to create or approve pull requests (createPullRequest)"* ]]; then
   # Base refs are repository metadata; encode the ref for a safe URL.
