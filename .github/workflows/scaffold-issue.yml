@@ -1,0 +1,50 @@
+name: Scaffold claimed issue
+on:
+  workflow_call:
+    inputs:
+      issue-number:
+        type: string
+        required: true
+      base-branch:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  scaffold:
+    name: Prepare branch and draft PR
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: read
+    steps:
+      - name: Checkout caller repository
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ inputs.base-branch }}
+          fetch-depth: 0
+      - name: Checkout trusted scaffold
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          repository: RemakeLive/.github
+          ref: 27dd94a617f2559481d810eeb8e6c7b93788440f
+          path: .remake-scaffold
+          persist-credentials: false
+          sparse-checkout: scripts/scaffold-issue.sh
+          sparse-checkout-cone-mode: false
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Scaffold
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ inputs.issue-number }}
+          BASE_BRANCH: ${{ inputs.base-branch }}
+        run: |
+          set -euo pipefail
+          [[ "$ISSUE_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          export ISSUE_TITLE="$(gh issue view "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --json title --jq .title)"
+          bash .remake-scaffold/scripts/scaffold-issue.sh
