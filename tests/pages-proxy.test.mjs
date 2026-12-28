@@ -69,3 +69,22 @@ test('open tabs and cached documents still load the matching legacy build', asyn
   }
   assert.equal((await request('/other/demo/a.js')).status, 404);
 });
+
+test('the root sitemap serves the current Studio XML directly on GET and HEAD', async t => {
+  const upstream = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url.href, 'https://remakelive.github.io/remakelive-studio/sitemap.xml?v=2');
+    return new Response(options.method === 'HEAD' ? null : '<urlset/>', {
+      headers: { 'content-type': 'application/xml', etag: '"studio"' },
+    });
+  });
+  for (const method of ['GET', 'HEAD']) {
+    const res = await request('/sitemap.xml?v=2', { method });
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'application/xml');
+    assert.equal(res.headers.get('etag'), '"studio"');
+    assert.equal(await res.text(), method === 'GET' ? '<urlset/>' : '');
+    assert.equal(upstream.mock.calls.at(-1).arguments[1].method, method);
+  }
+  assert.equal((await request('/sitemap.xml', {method:'POST'})).status, 405);
+  assert.equal((await request('/sitemap.xml/extra')).status, 404);
+});

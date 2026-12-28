@@ -16,6 +16,8 @@ export default {async fetch(request){
     });
   }
   if(url.pathname==="/"){url.pathname="/"+STUDIO+"/";return Response.redirect(url,302)}
+  // Crawlers also probe the conventional root path. Serve the same published file.
+  if(url.pathname==="/sitemap.xml")url.pathname="/"+STUDIO+"/sitemap.xml";
   const project=url.pathname.split("/")[1];
   // Existing clients validate the legacy manifest URL and reject redirects.
   // Cached HTML and open tabs still load chunks and data from the last build.
