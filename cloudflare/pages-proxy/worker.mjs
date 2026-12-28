@@ -5,7 +5,7 @@ const LEGACY="TikTools-app";
 const PROJECTS=new Set([STUDIO,"nnnoiseless","windrust","vizepress","remake-ui","stage-engine"]);
 const ROBOTS=`User-agent: *
 Allow: /
-Sitemap: https://remakelive.stream/${STUDIO}/sitemap.xml
+Sitemap: https://remakelive.stream/${PUBLIC}/sitemap.xml
 `;
 export default {async fetch(request){
   const url=new URL(request.url);
@@ -16,9 +16,9 @@ export default {async fetch(request){
       headers:{"content-type":"text/plain; charset=utf-8"}
     });
   }
-  if(url.pathname==="/"){url.pathname="/"+STUDIO+"/";return Response.redirect(url,302)}
+  if(url.pathname==="/"){url.pathname="/"+PUBLIC+"/";return Response.redirect(url,302)}
   // Crawlers also probe the conventional root path. Serve the same published file.
-  if(url.pathname==="/sitemap.xml")url.pathname="/"+STUDIO+"/sitemap.xml";
+  if(url.pathname==="/sitemap.xml")url.pathname="/"+PUBLIC+"/sitemap.xml";
   const shortPath=url.pathname.startsWith("/"+PUBLIC+"/");
   if(url.pathname==="/"+PUBLIC){url.pathname+="/";return Response.redirect(url,308)}
   if(shortPath)url.pathname="/"+STUDIO+url.pathname.slice(1+PUBLIC.length);
@@ -30,9 +30,12 @@ export default {async fetch(request){
     /\.(?:js|css|woff2|wasm|bin|svg|jpg|webp|png|vue)$/i.test(url.pathname)||
     (/\.json$/i.test(url.pathname)&&!/^\/TikTools-app\/(?:site-manifest[.]|api\/)/.test(url.pathname))
   );
-  if(project===LEGACY&&!legacyFile){
-    const tail=url.pathname.slice(LEGACY.length+1)||"/";
-    url.pathname="/"+STUDIO+tail;
+  // Only migrate human-facing routes. Keep assets, manifests, APIs and updater URLs stable.
+  const tail=url.pathname.slice(project.length+1)||"/";
+  const oldPage=project===STUDIO&&!shortPath&&!/^\/(?:updates|api)(?:\/|$)/.test(tail)
+    &&(tail==="/sitemap.xml"||/\/(?:[^/.]*|[^/]+\.html?)$/i.test(tail));
+  if(oldPage||(project===LEGACY&&!legacyFile)){
+    url.pathname="/"+PUBLIC+tail;
     return Response.redirect(url,308);
   }
   if(!PROJECTS.has(project)&&!legacyFile)return new Response("Not found",{status:404});

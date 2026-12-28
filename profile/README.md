@@ -4,9 +4,9 @@
 
 We build local-first apps for live production, reusable Vue libraries, and Rust infrastructure. The pieces can be used independently or together.
 
-[RemakeLive Studio](https://remakelive.stream/remakelive-studio/) · [Try the demo](https://remakelive.stream/remakelive-studio/demo/) · [Read the guides](https://remakelive.stream/remakelive-studio/en/) · [Download the desktop app](https://github.com/RemakeLive/remakelive-studio/releases)
+[RemakeLive Studio](https://remakelive.stream/studio/) · [Try the demo](https://remakelive.stream/studio/demo/) · [Read the guides](https://remakelive.stream/studio/en/) · [Download the desktop app](https://github.com/RemakeLive/remakelive-studio/releases)
 
-[![RemakeLive Studio with live events, automations, viewer points and overlays](https://remakelive.stream/remakelive-studio/social/remakelive-studio.png)](https://remakelive.stream/remakelive-studio/demo/)
+[![RemakeLive Studio with live events, automations, viewer points and overlays](https://remakelive.stream/studio/social/remakelive-studio.png)](https://remakelive.stream/studio/demo/)
 
 ## For creators
 
