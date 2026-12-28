@@ -1,12 +1,30 @@
 const ORIGIN="https://remakelive.github.io";
-const PROJECTS=new Set(["TikTools-app","nnnoiseless","windrust","vizepress","remake-ui","stage-engine"]);
+const STUDIO="remakelive-studio";
+const LEGACY="TikTools-app";
+const PROJECTS=new Set([STUDIO,"nnnoiseless","windrust","vizepress","remake-ui","stage-engine"]);
+const ROBOTS=`User-agent: *
+Allow: /
+Sitemap: https://remakelive.stream/${STUDIO}/sitemap.xml
+`;
 export default {async fetch(request){
   const url=new URL(request.url);
   if(url.hostname!=="remakelive.stream")return new Response("Not found",{status:404});
   if(!["GET","HEAD"].includes(request.method))return new Response("Method not allowed",{status:405,headers:{Allow:"GET, HEAD"}});
-  if(url.pathname==="/"){url.pathname="/TikTools-app/";return Response.redirect(url,302)}
+  if(url.pathname==="/robots.txt"){
+    return new Response(request.method==="HEAD"?null:ROBOTS,{
+      headers:{"content-type":"text/plain; charset=utf-8"}
+    });
+  }
+  if(url.pathname==="/"){url.pathname="/"+STUDIO+"/";return Response.redirect(url,302)}
   const project=url.pathname.split("/")[1];
-  if(!PROJECTS.has(project))return new Response("Not found",{status:404});
+  // Existing clients validate the legacy manifest URL and reject redirects.
+  const legacyUpdate=url.pathname.startsWith("/"+LEGACY+"/updates/");
+  if(project===LEGACY&&!legacyUpdate){
+    const tail=url.pathname.slice(LEGACY.length+1)||"/";
+    url.pathname="/"+STUDIO+tail;
+    return Response.redirect(url,308);
+  }
+  if(!PROJECTS.has(project)&&!legacyUpdate)return new Response("Not found",{status:404});
   if(url.pathname==="/"+project){url.pathname+="/";return Response.redirect(url,308)}
   const upstream=new URL(ORIGIN);upstream.pathname=url.pathname;upstream.search=url.search;
   const headers=new Headers();

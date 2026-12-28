@@ -5,7 +5,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/bin"
 export LOG="$tmp/log" GITHUB_STEP_SUMMARY="$tmp/summary"
-export ISSUE_NUMBER=541 ISSUE_TITLE='test $(echo dangerous)' BASE_BRANCH='remake' GITHUB_REPOSITORY=RemakeLive/TikTools-app
+export ISSUE_NUMBER=541 ISSUE_TITLE='test $(echo dangerous)' BASE_BRANCH='remake' GITHUB_REPOSITORY=RemakeLive/remakelive-studio
 cat > "$tmp/bin/gh" <<'MOCK'
 #!/usr/bin/env bash
 printf 'gh %s\n' "$*" >> "$LOG"
@@ -18,7 +18,7 @@ fi
 case "$SCENARIO" in
   policy|race) echo 'pull request create failed: GraphQL: GitHub Actions is not permitted to create or approve pull requests (createPullRequest)' >&2; exit 1;;
   other) echo 'GraphQL: invalid base ref' >&2; exit 1;;
-  *) echo https://github.com/RemakeLive/TikTools-app/pull/123;;
+  *) echo https://github.com/RemakeLive/remakelive-studio/pull/123;;
 esac
 MOCK
 cat > "$tmp/bin/git" <<'MOCK'

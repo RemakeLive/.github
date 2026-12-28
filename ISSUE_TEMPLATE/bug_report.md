@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something TikTools does wrong, or a setup step that fails
+about: Something RemakeLive Studio does wrong, or a setup step that fails
 title: "[Bug]: "
 labels: bug
 assignees: ""
@@ -30,7 +30,7 @@ Security vulnerabilities must not be reported here; see SECURITY.md. -->
 
 ## Environment
 
-- TikTools version:
+- RemakeLive Studio version:
 - Operating system:
 - Where it happened (desktop app, CLI, demo, docs):
 
