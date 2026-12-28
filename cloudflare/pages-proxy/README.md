@@ -19,3 +19,8 @@ headers. Unknown projects return 404.
 Run `node --test tests/pages-proxy.test.mjs` from the repository root.
 After deployment, check the six project homepages, the Studio demo, the sitemap
 and a published update manifest through the custom domain.
+
+The public `/studio/` path maps to the existing `/remakelive-studio/` Pages project.
+App and demo HTML uses `Cache-Control: no-transform` to prevent automatic beacon
+injection into the protected application and its frames. The public landing
+page and documentation retain their existing analytics settings.
