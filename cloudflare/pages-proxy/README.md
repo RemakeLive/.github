@@ -3,6 +3,7 @@
 The Cloudflare Worker `remakelive-pages-proxy` serves `remakelive.stream`.
 The root sends visitors to [RemakeLive Studio](https://remakelive.stream/remakelive-studio/).
 The site advertises its sitemap at [robots.txt](https://remakelive.stream/robots.txt).
+The root `/sitemap.xml` also serves the same XML directly for crawlers that probe the standard path.
 
 Old `/TikTools-app/` pages redirect permanently to the same path under
 `/remakelive-studio/`. Released desktop clients still receive their update
