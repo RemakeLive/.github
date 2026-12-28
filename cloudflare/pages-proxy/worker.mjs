@@ -1,5 +1,6 @@
 const ORIGIN="https://remakelive.github.io";
 const STUDIO="remakelive-studio";
+const PUBLIC="studio";
 const LEGACY="TikTools-app";
 const PROJECTS=new Set([STUDIO,"nnnoiseless","windrust","vizepress","remake-ui","stage-engine"]);
 const ROBOTS=`User-agent: *
@@ -18,6 +19,9 @@ export default {async fetch(request){
   if(url.pathname==="/"){url.pathname="/"+STUDIO+"/";return Response.redirect(url,302)}
   // Crawlers also probe the conventional root path. Serve the same published file.
   if(url.pathname==="/sitemap.xml")url.pathname="/"+STUDIO+"/sitemap.xml";
+  const shortPath=url.pathname.startsWith("/"+PUBLIC+"/");
+  if(url.pathname==="/"+PUBLIC){url.pathname+="/";return Response.redirect(url,308)}
+  if(shortPath)url.pathname="/"+STUDIO+url.pathname.slice(1+PUBLIC.length);
   const project=url.pathname.split("/")[1];
   // Existing clients validate the legacy manifest URL and reject redirects.
   // Cached HTML and open tabs still load chunks and data from the last build.
@@ -39,9 +43,18 @@ export default {async fetch(request){
   try{
     const res=await fetch(upstream,{method:request.method,headers,redirect:"manual"});
     const out=new Headers(res.headers);out.delete("set-cookie");
+    // Keep Cloudflare analytics scripts out of the app and its sandboxed frames.
+    if(project===STUDIO&&/^\/(?:app|demo)(?:\/|$)/.test(url.pathname.slice(STUDIO.length+1))
+      &&(out.get("content-type")?.includes("text/html")||res.status===304)){
+      const cache=out.get("cache-control")||"";
+      if(!/\bno-transform\b/i.test(cache))out.set("cache-control",[cache,"no-transform"].filter(Boolean).join(", "));
+    }
     if(res.status>=300&&res.status<400&&out.has("location")){
       const dest=new URL(out.get("location"),upstream);
-      if(dest.origin===ORIGIN&&PROJECTS.has(dest.pathname.split("/")[1])){dest.protocol="https:";dest.host=url.host;out.set("location",dest.href)}
+      if(dest.origin===ORIGIN&&PROJECTS.has(dest.pathname.split("/")[1])){
+        if(shortPath&&dest.pathname.startsWith("/"+STUDIO+"/"))dest.pathname="/"+PUBLIC+dest.pathname.slice(1+STUDIO.length);
+        dest.protocol="https:";dest.host=url.host;out.set("location",dest.href)
+      }
     }
     return new Response(res.body,{status:res.status,headers:out});
   }catch{return new Response("Upstream unavailable",{status:502,headers:{"cache-control":"no-store"}})}

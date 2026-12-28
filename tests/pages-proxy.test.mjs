@@ -88,3 +88,36 @@ test('the root sitemap serves the current Studio XML directly on GET and HEAD', 
   assert.equal((await request('/sitemap.xml', {method:'POST'})).status, 405);
   assert.equal((await request('/sitemap.xml/extra')).status, 404);
 });
+
+test('short Studio paths load from the existing GitHub Pages project', async t => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response('app'));
+  assert.equal((await request('/studio?lang=es')).headers.get('location'), base + '/studio/?lang=es');
+  assert.equal((await request('/studio-test/app/')).status, 404);
+  const res = await request('/studio/app/?lang=es');
+  assert.equal(await res.text(), 'app');
+  assert.equal(upstream.mock.calls[0].arguments[0].href,
+    'https://remakelive.github.io/remakelive-studio/app/?lang=es');
+});
+
+test('GitHub directory redirects preserve short Studio paths', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, {
+    status: 301, headers: { location: '/remakelive-studio/es/?q=2' },
+  }));
+  assert.equal((await request('/studio/es?q=2')).headers.get('location'), base + '/studio/es/?q=2');
+});
+
+test('protected HTML keeps its CSP and caching without third-party script injection', async t => {
+  t.mock.method(globalThis, 'fetch', async url => new Response('app', { headers: {
+    'content-type': url.pathname.endsWith('.js') ? 'text/javascript' : 'text/html; charset=utf-8',
+    'cache-control': 'max-age=600',
+    'content-security-policy': "script-src 'self'",
+  } }));
+  for (const page of ['app/', 'app/login.html', 'app/plugin.html', 'app/overlay.html', 'demo/', 'demo/studio/']) {
+    const res = await request('/studio/' + page);
+    assert.equal(res.headers.get('cache-control'), 'max-age=600, no-transform');
+    assert.equal(res.headers.get('content-security-policy'), "script-src 'self'");
+  }
+  for (const page of ['/studio/', '/studio/app/main.js', '/stage-engine/demo/']) {
+    assert.equal((await request(page)).headers.get('cache-control'), 'max-age=600');
+  }
+});
