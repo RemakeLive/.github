@@ -7,6 +7,8 @@ The site advertises its sitemap at [robots.txt](https://remakelive.stream/robots
 Old `/TikTools-app/` pages redirect permanently to the same path under
 `/remakelive-studio/`. Released desktop clients still receive their update
 manifests directly from the legacy upstream at `/TikTools-app/updates/`.
+Previously opened pages can still fetch their versioned assets and page data
+from the original snapshot. API, ownership and sitemap URLs follow Studio.
 Other allowed projects keep their GitHub Pages paths.
 
 The proxy accepts GET and HEAD requests for the configured projects on

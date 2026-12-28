@@ -18,13 +18,18 @@ export default {async fetch(request){
   if(url.pathname==="/"){url.pathname="/"+STUDIO+"/";return Response.redirect(url,302)}
   const project=url.pathname.split("/")[1];
   // Existing clients validate the legacy manifest URL and reject redirects.
-  const legacyUpdate=url.pathname.startsWith("/"+LEGACY+"/updates/");
-  if(project===LEGACY&&!legacyUpdate){
+  // Cached HTML and open tabs still load chunks and data from the last build.
+  const legacyFile=project===LEGACY&&(
+    url.pathname.startsWith("/"+LEGACY+"/updates/")||
+    /\.(?:js|css|woff2|wasm|bin|svg|jpg|webp|png|vue)$/i.test(url.pathname)||
+    (/\.json$/i.test(url.pathname)&&!/^\/TikTools-app\/(?:site-manifest[.]|api\/)/.test(url.pathname))
+  );
+  if(project===LEGACY&&!legacyFile){
     const tail=url.pathname.slice(LEGACY.length+1)||"/";
     url.pathname="/"+STUDIO+tail;
     return Response.redirect(url,308);
   }
-  if(!PROJECTS.has(project)&&!legacyUpdate)return new Response("Not found",{status:404});
+  if(!PROJECTS.has(project)&&!legacyFile)return new Response("Not found",{status:404});
   if(url.pathname==="/"+project){url.pathname+="/";return Response.redirect(url,308)}
   const upstream=new URL(ORIGIN);upstream.pathname=url.pathname;upstream.search=url.search;
   const headers=new Headers();

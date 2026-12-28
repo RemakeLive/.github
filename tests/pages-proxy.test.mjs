@@ -52,3 +52,20 @@ test('unknown projects and write methods remain unavailable', async () => {
   assert.equal((await request('/TikTools-app-other/')).status, 404);
   assert.equal((await request('/robots.txt', { method: 'POST' })).status, 405);
 });
+
+test('open tabs and cached documents still load the matching legacy build', async t => {
+  const upstream = t.mock.method(globalThis, 'fetch', async url => new Response(url.pathname));
+  for (const file of ['demo/assets/index-v1.js', 'app/assets/a.css', 'landing/a.bin', 'es/index.json', 'hashmap.json']) {
+    const path = '/TikTools-app/' + file;
+    const response = await request(path + '?v=1');
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), path);
+    assert.equal(upstream.mock.calls.at(-1).arguments[0].href, 'https://remakelive.github.io' + path + '?v=1');
+  }
+  for (const file of ['es/index.html', 'sitemap.xml', 'site-manifest.app.json', 'api/v1/site-api.json']) {
+    const response = await request('/TikTools-app/' + file);
+    assert.equal(response.status, 308);
+    assert.equal(response.headers.get('location'), base + '/remakelive-studio/' + file);
+  }
+  assert.equal((await request('/other/demo/a.js')).status, 404);
+});
