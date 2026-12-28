@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import worker from '../cloudflare/pages-proxy/worker.mjs';
+
+const base = 'https://remakelive.stream';
+const request = (path, options) => worker.fetch(new Request(base + path, options));
+
+test('the homepage and old Studio pages preserve parameters and nested paths', async () => {
+  for (const [path, target, status] of [
+    ['/?locale=es', '/remakelive-studio/?locale=es', 302],
+    ['/TikTools-app', '/remakelive-studio/', 308],
+    ['/TikTools-app/demo/?locale=es&route=%2Ffeed', '/remakelive-studio/demo/?locale=es&route=%2Ffeed', 308],
+    ['/remakelive-studio', '/remakelive-studio/', 308],
+  ]) {
+    const res = await request(path);
+    assert.equal(res.status, status);
+    assert.equal(res.headers.get('location'), base + target);
+  }
+});
+
+test('robots advertises the public sitemap on GET and supports HEAD', async () => {
+  const res = await request('/robots.txt');
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type'), /^text\/plain/);
+  assert.equal(await res.text(), 'User-agent: *\nAllow: /\nSitemap: ' + base + '/remakelive-studio/sitemap.xml\n');
+  assert.equal((await request('/robots.txt', { method: 'HEAD' })).body, null);
+});
+
+test('old update clients receive the manifest without a redirect or private headers', async t => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () =>
+    new Response('{}', { headers: { 'set-cookie': 'upstream=1' } }));
+  const res = await request('/TikTools-app/updates/stable.json?v=1', {
+    headers: { cookie: 'visitor=1', authorization: 'test', 'if-none-match': '"etag"' },
+  });
+  assert.equal(res.status, 200);
+  assert.equal(await res.text(), '{}');
+  assert.equal(res.headers.get('set-cookie'), null);
+  const [url, options] = upstream.mock.calls[0].arguments;
+  assert.equal(url.href, 'https://remakelive.github.io/TikTools-app/updates/stable.json?v=1');
+  assert.deepEqual(Object.fromEntries(options.headers), { 'if-none-match': '"etag"' });
+});
+
+test('project redirects stay on the public domain', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, {
+    status: 301, headers: { location: '/stage-engine/playground/' },
+  }));
+  const res = await request('/stage-engine/playground');
+  assert.equal(res.headers.get('location'), base + '/stage-engine/playground/');
+});
+
+test('unknown projects and write methods remain unavailable', async () => {
+  assert.equal((await request('/TikTools-app-other/')).status, 404);
+  assert.equal((await request('/robots.txt', { method: 'POST' })).status, 405);
+});

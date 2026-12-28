@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest TikTools release receives security fixes. Older releases
+Only the latest RemakeLive Studio release receives security fixes. Older releases
 should be upgraded before reporting.
 
 ## Reporting a vulnerability
@@ -13,7 +13,7 @@ Report it privately through GitHub: open the repository's
 **Security** tab and choose **Report a vulnerability** to create a
 private security advisory:
 
-<https://github.com/RemakeLive/TikTools-app/security/advisories/new>
+<https://github.com/RemakeLive/remakelive-studio/security/advisories/new>
 
 Maintainers review private reports, coordinate a fix, and agree on
 disclosure timing with the reporter before anything is published.

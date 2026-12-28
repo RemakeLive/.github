@@ -1,12 +1,18 @@
 # RemakeLive Pages proxy
 
-Cloudflare Worker: `remakelive-pages-proxy`, custom domain `remakelive.stream`.
-The root redirects to `/TikTools-app/`. Other allowed projects keep their
-GitHub Pages base paths, including demos, assets and documentation. The
-origin remains `https://remakelive.github.io`; existing publishing workflows
-and manifests are unchanged. GET and HEAD only, no visitor cookies or
-authorization forwarded, no arbitrary upstream. Unknown paths return 404.
+The Cloudflare Worker `remakelive-pages-proxy` serves `remakelive.stream`.
+The root sends visitors to [RemakeLive Studio](https://remakelive.stream/remakelive-studio/).
+The site advertises its sitemap at [robots.txt](https://remakelive.stream/robots.txt).
 
-Check: the six project landings and TikTools demo return 200 through the
-custom domain; unknown project returns 404. SSL and DNS are managed by
-Cloudflare. No plan upgrade is required.
+Old `/TikTools-app/` pages redirect permanently to the same path under
+`/remakelive-studio/`. Released desktop clients still receive their update
+manifests directly from the legacy upstream at `/TikTools-app/updates/`.
+Other allowed projects keep their GitHub Pages paths.
+
+The proxy accepts GET and HEAD requests for the configured projects on
+`https://remakelive.github.io`. It strips visitor cookies and authorization
+headers. Unknown projects return 404.
+
+Run `node --test tests/pages-proxy.test.mjs` from the repository root.
+After deployment, check the six project homepages, the Studio demo, the sitemap
+and a published update manifest through the custom domain.
