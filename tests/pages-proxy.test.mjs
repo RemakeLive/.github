@@ -117,12 +117,13 @@ test('protected HTML keeps its CSP and caching without third-party script inject
     'cache-control': 'max-age=600',
     'content-security-policy': "script-src 'self'",
   } }));
-  for (const page of ['app/', 'app/login.html', 'app/plugin.html', 'app/overlay.html', 'demo/', 'demo/studio/']) {
+  for (const page of ['', 'index.html', '?locale=es', 'landing/es/', 'landing/en/index.html',
+    'app/', 'app/login.html', 'app/plugin.html', 'app/overlay.html', 'demo/', 'demo/studio/']) {
     const res = await request('/studio/' + page);
     assert.equal(res.headers.get('cache-control'), 'max-age=600, no-transform');
     assert.equal(res.headers.get('content-security-policy'), "script-src 'self'");
   }
-  for (const page of ['/studio/', '/studio/app/main.js', '/stage-engine/demo/']) {
+  for (const page of ['/studio/en/user/', '/studio/landing/assets/main.js', '/studio/app/main.js', '/stage-engine/demo/']) {
     assert.equal((await request(page)).headers.get('cache-control'), 'max-age=600');
   }
 });

@@ -46,8 +46,8 @@ export default {async fetch(request){
   try{
     const res=await fetch(upstream,{method:request.method,headers,redirect:"manual"});
     const out=new Headers(res.headers);out.delete("set-cookie");
-    // Keep Cloudflare analytics scripts out of the app and its sandboxed frames.
-    if(project===STUDIO&&/^\/(?:app|demo)(?:\/|$)/.test(url.pathname.slice(STUDIO.length+1))
+    // The landing page also hosts the signed-in workspace and its nested frames.
+    if(project===STUDIO&&/^\/(?:(?:index\.html)?$|(?:landing|app|demo)(?:\/|$))/.test(tail)
       &&(out.get("content-type")?.includes("text/html")||res.status===304)){
       const cache=out.get("cache-control")||"";
       if(!/\bno-transform\b/i.test(cache))out.set("cache-control",[cache,"no-transform"].filter(Boolean).join(", "));
