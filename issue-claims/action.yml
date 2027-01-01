@@ -1,0 +1,20 @@
+name: Issue claims
+description: Process commands, sync managed labels or sweep expired claims.
+outputs:
+  scaffold-issue:
+    description: Issue number for an existing managed scaffold workflow, otherwise empty.
+    value: ${{ steps.process.outputs.scaffold-issue }}
+runs:
+  using: composite
+  steps:
+    - id: process
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        CLAIM_ACTION_PATH: ${{ github.action_path }}
+      with:
+        retries: 2
+        script: |
+          const { pathToFileURL } = require('node:url')
+          const { run } = await import(pathToFileURL(process.env.CLAIM_ACTION_PATH + '/index.mjs').href)
+          const result = await run(context.eventName, context.payload, github)
+          core.setOutput('scaffold-issue', result.scaffoldIssue ? String(result.scaffoldIssue) : '')
