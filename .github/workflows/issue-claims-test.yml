@@ -1,0 +1,19 @@
+name: Issue claim tests
+on:
+  pull_request:
+    paths:
+      - 'issue-claims/**'
+      - 'tests/issue-claims.test.mjs'
+      - '.github/workflows/issue-claims-test.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node --test tests/issue-claims.test.mjs
+      - name: Exercise the composite entry point on an ignored event
+        uses: ./issue-claims
